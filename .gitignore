@@ -1,5 +1,6 @@
-﻿.idea
-WPFWBackend/.vs
-WPFWBackend/bin
-WPFWBackend/obj
+.idea
+.vs/
+bin/
+obj/
+TestResults/
 WPFWBackend/WPFWBackend.http
