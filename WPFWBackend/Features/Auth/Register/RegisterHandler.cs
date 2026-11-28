@@ -25,8 +25,6 @@ public sealed class RegisterHandler
         if (!result.Succeeded)
             return (result, null);
 
-        var roles = await _userManager.GetRolesAsync(user);
-
         return (result, new RegisterResponse(user.Id, user.Email!));
     }
     

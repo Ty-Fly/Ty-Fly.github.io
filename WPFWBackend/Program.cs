@@ -38,18 +38,24 @@ builder.Services.AddAuthorizationBuilder()
 
 var app = builder.Build();
 
-//Voeg de rollen toe aan de databse, en geef de services mee voor de scope
-await RoleSeeder.SeedRoleAsync(app.Services);
+// Niet in de testomgeving: daar maakt de testfixture een schone database met rollen en gebruikers
+if (!app.Environment.IsEnvironment("Testing"))
+{
+    //Voeg de rollen toe aan de database, en geef de services mee voor de scope
+    await RoleSeeder.SeedRoleAsync(app.Services);
+
+    // Alleen lokaal: Admin- en Editor-gebruiker uit user-secrets
+    if (app.Environment.IsDevelopment())
+    {
+        await UserSeeder.SeedUsersAsync(app.Services, app.Configuration);
+    }
+}
 
 if (app.Environment.IsDevelopment())
-{ 
-    await UserSeeder.SeedUsersAsync(app.Services, app.Configuration);
-
+{
     app.MapOpenApi();
     app.UseSwagger();
     app.UseSwaggerUI();
-       
-
 }
 
 app.UseHttpsRedirection();
