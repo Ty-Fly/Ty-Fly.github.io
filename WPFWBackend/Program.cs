@@ -38,12 +38,21 @@ builder.Services.AddAuthorizationBuilder()
 
 var app = builder.Build();
 
-//Voeg de rollen toe aan de databse, en geef de services mee voor de scope
+// Alleen bij de tests: elke testrun begint met een schone testdatabase (WPFW_Tests)
+if (app.Environment.IsEnvironment("Testing"))
+{
+    using var scope = app.Services.CreateScope();
+    var db = scope.ServiceProvider.GetRequiredService<WPFWDb>();
+    db.Database.EnsureDeleted();
+    db.Database.Migrate();
+}
+
+//Voeg de rollen toe aan de database, en geef de services mee voor de scope
 await RoleSeeder.SeedRoleAsync(app.Services);
 
 // Alleen lokaal: Admin- en Editor-gebruiker uit user-secrets
 if (app.Environment.IsDevelopment())
-{ 
+{
     await UserSeeder.SeedUsersAsync(app.Services, app.Configuration);
 
     app.MapOpenApi();
