@@ -11,8 +11,8 @@ public static class RegisterEndpoint
             var (result, response) = await handler.HandleAsync(request);
 
             return result.Succeeded
-                ? TypedResults.Ok(response)                                     // 200 + id en e-mail
-                : TypedResults.ValidationProblem(ToDictionary(result.Errors));  // 400
+                ? TypedResults.Ok(response)                                     
+                : TypedResults.ValidationProblem(ToDictionary(result.Errors));  
         })
         .WithName("Register");
     }

@@ -40,7 +40,7 @@ public static class UserSeeder
             }
         }
 
-        // Rol toekennen als de gebruiker die nog niet heeft
+        //Rol toekennen als de gebruiker die nog niet heeft
         if (!await userManager.IsInRoleAsync(user, role))
         {
             await userManager.AddToRoleAsync(user, role);

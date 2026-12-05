@@ -25,7 +25,7 @@ builder.Services.AddDbContext<WPFWDb>(
 //Zet identity function op User (UserManager en SignInManager) en voeg IdentityRole voor rollen service
 builder.Services.AddIdentityApiEndpoints<User>(options =>
     {
-        options.User.RequireUniqueEmail = true;   // geen dubbele e-mailadressen
+        options.User.RequireUniqueEmail = true;   //geen dubbele e-mailadressen
     })
     .AddRoles<IdentityRole>()
     .AddEntityFrameworkStores<WPFWDb>();
