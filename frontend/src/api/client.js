@@ -1,24 +1,23 @@
 const messages = {
   400: "Controleer je invoer.",
-  401: "Niet ingelogd.",
-  403: "Onvoldoende rechten.",
+  401: "Je bent niet (meer) ingelogd. Log in om deze actie uit te voeren.",
+  403: "Je bent ingelogd, maar je rol mag dit niet. Alleen een Editor of Admin kan inhoud beheren.",
   404: "Niet gevonden.",
 };
-
 
 export class ApiError extends Error {
   constructor(status, message, errors) {
     super(message);
     this.name = "ApiError";
     this.status = status;
-    this.errors = errors;
+    this.errors = errors ?? {};
   }
 }
 
 export async function apiRequest(path, { body, ...options } = {}) {
   const request = {
-    ...options, 
-    credentials: "include", 
+    ...options,
+    credentials: "include",
     headers: {
       ...(body !== undefined ? { "Content-Type": "application/json" } : {}),
       ...options.headers,
@@ -32,10 +31,19 @@ export async function apiRequest(path, { body, ...options } = {}) {
     const problem = await result.json().catch(() => null);
     throw new ApiError(
       result.status,
-      messages[result.status] ?? problem?.title ?? "Er ging iets mis.",
+      problem?.detail ??
+        messages[result.status] ??
+        problem?.title ??
+        "Er ging iets mis.",
       problem?.errors,
     );
   }
-
   return result.status === 204 ? null : result.json();
+}
+
+export function fieldError(errors, name) {
+  const key = Object.keys(errors ?? {}).find(
+    (k) => k.toLowerCase() === name.toLowerCase(),
+  );
+  return key ? errors[key].join(" ") : "";
 }
