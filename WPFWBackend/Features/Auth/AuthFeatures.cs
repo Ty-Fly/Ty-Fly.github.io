@@ -1,5 +1,6 @@
 using WPFWBackend.Features.Auth.Login;
 using WPFWBackend.Features.Auth.Logout;
+using WPFWBackend.Features.Auth.Me;
 using WPFWBackend.Features.Auth.Register;
 
 namespace WPFWBackend.Features.Auth;
@@ -18,12 +19,12 @@ public static class AuthFeatures
     {
         var group = app.MapGroup("/api/auth")
             .WithTags("Auth")
-            .DisableCookieRedirect();   
+            .DisableCookieRedirect();
 
-        group.MapRegisterEndpoint();    
-        group.MapLoginEndpoint();       
-        group.MapLogoutEndpoint();      
-
+        group.MapRegisterEndpoint();
+        group.MapLoginEndpoint();
+        group.MapLogoutEndpoint();
+        group.MapMeEndpoint();
         return app;
     }
 }
