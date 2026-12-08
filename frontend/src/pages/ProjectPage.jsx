@@ -12,7 +12,7 @@ export default function ProjectPage() {
     setStatus("loading");
     getProject(projectId, controller.signal)
       .then(data => {
-        if (controller.signal.aborted) return;   // oud antwoord negeren
+        if (controller.signal.aborted) return;   
         setProject(data);
         setStatus("success");
       })
