@@ -4,3 +4,4 @@ bin/
 obj/
 TestResults/
 WPFWBackend/WPFWBackend.http
+frontend/.env
