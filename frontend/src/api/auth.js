@@ -6,6 +6,6 @@ export const register = (data) =>
 export const login = (data) =>
   apiRequest("/auth/login", { method: "POST", body: data });
 
-export const getMe = () => apiRequest("/auth/me");
+export const getMe = signal => apiRequest("/auth/me", { signal });
 
 export const logout = () => apiRequest("/auth/logout", { method: "POST" });

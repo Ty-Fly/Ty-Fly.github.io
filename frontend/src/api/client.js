@@ -38,7 +38,9 @@ export async function apiRequest(path, { body, ...options } = {}) {
       problem?.errors,
     );
   }
-  return result.status === 204 ? null : result.json();
+
+  const text = await result.text();
+  return text ? JSON.parse(text) : null;
 }
 
 export function fieldError(errors, name) {
