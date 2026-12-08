@@ -8,20 +8,23 @@ export default function ProjectPage() {
   const [status, setStatus] = useState("loading");
 
   useEffect(() => {
-    const controller = new AbortController();
-    setStatus("loading");
-    getProject(projectId, controller.signal)
-      .then(data => {
-        if (controller.signal.aborted) return;   
+    const c = new AbortController();
+
+    async function load() {
+      setStatus("loading");
+      try {
+        const data = await getProject(projectId, c.signal);
+        if (c.signal.aborted) return;
         setProject(data);
         setStatus("success");
-      })
-      .catch(error => {
-        if (error.name !== "AbortError") {
-          setStatus(error.status === 404 ? "notfound" : "error");
-        }
-      });
-    return () => controller.abort();            
+      } catch (error) {
+        if (c.signal.aborted) return;
+        setStatus(error.status === 404 ? "notfound" : "error");
+      }
+    }
+
+    load();
+    return () => c.abort();
   }, [projectId]);
 
   if (status === "loading") return <p role="status">Project laden…</p>;

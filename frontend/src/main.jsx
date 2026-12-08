@@ -6,6 +6,7 @@ import "./styles/main.css";
 import "./styles/project.css";
 import "./styles/blog.css";
 import "./styles/about.css";
+import "./styles/forms.css";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>

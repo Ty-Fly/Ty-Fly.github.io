@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router";
+import { NavLink, useNavigate } from "react-router";
 import { useAuth } from "../auth/AuthContext.jsx";
 
 export default function AuthBar() {
@@ -20,31 +20,33 @@ export default function AuthBar() {
   if (authStatus === "loading") {
     return (
       <div className="auth-bar" role="status">
-        Aanmeldstatus controleren…
+        <span className="auth-email">Aanmeldstatus controleren…</span>
       </div>
     );
   }
 
   return (
-    <div className="auth-bar">
-      {message && <span role="status">{message}</span>}
+    <div className="auth-bar" aria-label="Account">
+      {message && <span role="status" className="auth-melding">{message}</span>}
+
       {user ? (
         <>
-          <span>
-            Ingelogd als {user.email}
+          <span className="auth-user">
+            <span className="role-badge">{user.roles.join(", ")}</span>
+            <span className="auth-email" title={user.email}>{user.email}</span>
           </span>
-          <button type="button" onClick={handleLogout}>
+          <button type="button" className="auth-link" onClick={handleLogout}>
             Uitloggen
           </button>
         </>
       ) : (
         <>
-          <Link to="/login" onClick={() => setMessage("")}>
+          <NavLink to="/login" className="auth-link" onClick={() => setMessage("")}>
             Inloggen
-          </Link>
-          <Link to="/register" onClick={() => setMessage("")}>
+          </NavLink>
+          <NavLink to="/register" className="auth-link auth-link--primary" onClick={() => setMessage("")}>
             Registreren
-          </Link>
+          </NavLink>
         </>
       )}
     </div>

@@ -15,7 +15,9 @@ export default function RegisterPage() {
     setErrors([]);
     try {
       await register({ email, password });
-      navigate("/login", { state: { message: "Account aangemaakt met de rol Gast. Log nu in." } });
+      navigate("/login", {
+        state: { message: `Account ${email} is aangemaakt met de rol Gast. Je kunt nu inloggen.`, email },
+      });
     } catch (error) {
       const details = Object.values(error.errors ?? {}).flat();
       setErrors(details.length > 0 ? details : [error.message]);
@@ -27,7 +29,6 @@ export default function RegisterPage() {
   return (
     <section className="content-card form-page" aria-labelledby="register-title">
       <h1 id="register-title">Registreren</h1>
-      <p>Een nieuw account krijgt de rol Gast. Die rol bepaalt de API, niet jij.</p>
 
       <form onSubmit={submit} className="form">
         <div className="form-group">
@@ -44,12 +45,10 @@ export default function RegisterPage() {
             Minimaal 6 tekens, met een hoofdletter, een kleine letter, een cijfer en een leesteken.
           </small>
         </div>
-        {errors.length > 0 && (
-          <ul role="alert" className="form-fout">
-            {errors.map(message => <li key={message}>{message}</li>)}
-          </ul>
-        )}
         <button type="submit" disabled={busy}>{busy ? "Bezig…" : "Account maken"}</button>
+        {errors.length > 0 && (
+          <span role="alert" className="form-melding form-melding--fout">{errors.join(" ")}</span>
+        )}
       </form>
 
       <p>Al een account? <Link to="/login">Inloggen</Link></p>

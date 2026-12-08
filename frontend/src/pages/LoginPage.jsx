@@ -3,14 +3,14 @@ import { Link, useLocation, useNavigate } from "react-router";
 import { useAuth } from "../auth/AuthContext.jsx";
 
 export default function LoginPage() {
-  const [email, setEmail] = useState("");
+  const location = useLocation();
+  const melding = location.state?.message;             
+  const [email, setEmail] = useState(location.state?.email ?? "");   
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const { login } = useAuth();
   const navigate = useNavigate();
-  const location = useLocation();
-  const melding = location.state?.message;   
   
   async function submit(event) {
     event.preventDefault();
@@ -29,7 +29,6 @@ export default function LoginPage() {
   return (
     <section className="content-card form-page" aria-labelledby="login-title">
       <h1 id="login-title">Inloggen</h1>
-      {melding && <p role="status" className="form-goed">{melding}</p>}
 
       <form onSubmit={submit} className="form">
         <div className="form-group">
@@ -42,8 +41,12 @@ export default function LoginPage() {
           <input id="login-password" type="password" autoComplete="current-password" required
             value={password} onChange={e => setPassword(e.target.value)} disabled={busy} />
         </div>
-        {error && <p role="alert" className="form-fout">{error}</p>}
         <button type="submit" disabled={busy}>{busy ? "Bezig…" : "Inloggen"}</button>
+        {error ? (
+          <span role="alert" className="form-melding form-melding--fout">{error}</span>
+        ) : (
+          melding && <span role="status" className="form-melding form-melding--goed">{melding}</span>
+        )}
       </form>
 
       <p>Nog geen account? <Link to="/register">Registreren</Link></p>
