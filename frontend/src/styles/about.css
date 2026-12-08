@@ -1,0 +1,76 @@
+.item-left-border {
+  border-left: 3px solid var(--color-accent);
+  padding-left: 16px;
+  margin-bottom: 24px;
+}
+
+#about-description {
+  flex: 1;
+  overflow: hidden;
+}
+
+.about-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 24px;
+  margin: 40px 0;
+}
+
+.about-card {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  min-width: 0;
+  background-color: var(--color-card-bg);
+  border: 1px solid var(--color-card-border);
+  border-radius: 12px;
+  padding: 20px;
+}
+
+.about-card > .item-left-border {
+  align-self: stretch;
+}
+
+#contact-form {
+  display: flex;
+  gap: 20px;
+  flex-direction: column;
+  width: 100%;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+#contact-form input,
+#contact-form button,
+#contact-form textarea {
+  padding: 8px;
+  font: inherit;
+}
+
+#contact-form textarea {
+  height: 200px;
+  resize: none;
+  overflow-y: auto;
+}
+
+#contact-form button {
+  align-self: start;
+}
+
+.form-fout {
+  color: #ff8a8a;
+}
+
+.form-goed {
+  color: #00d31c;
+}
+
+@media screen and (max-width: 750px) {
+  .about-grid {
+    grid-template-columns: repeat(1, 1fr);
+  }
+}

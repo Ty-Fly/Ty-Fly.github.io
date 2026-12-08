@@ -1,0 +1,232 @@
+:root {
+  --color-bg: #03021c;
+  --color-text: #f0f0ff;
+  --color-text-secondary: #c4c2e0;
+  --color-navbar: rgba(4, 3, 28, 0.8);
+  --color-accent: #4cc9f0;
+  --color-accent-hover: #8fe3ff;
+  --color-card-bg: rgba(24, 14, 68, 0.55);
+  --color-card-border: rgba(170, 140, 255, 0.28);
+}
+
+*,
+*::before,
+*::after {
+  /*Selecteer alle HTML elementen en pseudo-elementen voor -en na de box, en zorgt dat de width de totale breete van een element zal zijn(niet: width + padding + border)*/
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  font-family: Arial, sans-serif;
+  color: var(--color-text);
+  background: var(--color-bg) url("/img/81231.jpg") no-repeat center top;
+  background-size: cover;
+  min-height: 100vh;
+}
+
+.content {
+  flex: 1 0 auto;
+  width: min(90%, 1100px);
+  margin: 0 auto;
+}
+.content h2 {
+  color: var(--color-text);
+}
+
+.content p {
+  color: var(--color-text-secondary);
+}
+
+.list-container {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+  justify-items: center;
+}
+
+.topnav {
+  background-color: var(--color-navbar);
+  backdrop-filter: blur(6px);
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+}
+
+.logo {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: 20px;
+  padding: 20px;
+}
+
+.topnav a {
+  display: block;
+  color: var(--color-text-secondary);
+  text-align: center;
+  padding: 14px 16px;
+  width: 110px;
+  text-decoration: none;
+  font-size: 17px;
+}
+
+.topnav a:hover {
+  color: var(--color-accent-hover);
+  background-color: rgba(255, 255, 255, 0.05);
+}
+
+.topnav a.active {
+  color: var(--color-text);
+  border-bottom: 3px solid var(--color-accent);
+}
+
+.topnav .icon {
+  display: none;
+}
+
+.content-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background-color: var(--color-card-bg);
+  border: 1px solid var(--color-card-border);
+  border-radius: 12px;
+  margin: 40px 0;
+  padding: 20px;
+}
+.weather-widget {
+  max-width: 320px;
+  margin: 40px auto;
+  text-align: center;
+}
+
+.weather-widget p {
+  margin: 6px 0;
+}
+
+.weather-widget .weer-temp {
+  font-size: 2rem;
+}
+
+.content-card h1 {
+  color: var(--color-text);
+}
+
+.content-card h3 {
+  color: var(--color-text);
+}
+
+.content-card p {
+  color: var(--color-text-secondary);
+}
+
+.content-card ul {
+  margin-top: 0;
+}
+
+#myFooter {
+  position: relative;
+  display: flex;
+  background-color: var(--color-navbar);
+  backdrop-filter: blur(6px);
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  margin-top: 40px;
+}
+
+#myFooter ul {
+  text-decoration: none;
+}
+
+#footer-links {
+  display: flex;
+  flex-direction: row;
+  padding: 0;
+}
+
+#footer-links li {
+  list-style: none;
+}
+
+#myFooter a {
+  display: block;
+  color: var(--color-text-secondary);
+  text-align: center;
+  padding: 0px 16px;
+  text-decoration: none;
+  font-size: 17px;
+}
+
+@media screen and (max-width: 900px) {
+  .list-container {
+    grid-template-columns: repeat(1, 1fr);
+  }
+}
+
+@media screen and (max-width: 625px) {
+  .topnav a {
+    display: none;
+  }
+  .topnav .icon {
+    display: block;
+    margin-left: auto;
+  }
+  .logo {
+    left: 50%;
+    transform: translate(-50%, -50%);
+  }
+
+  .topnav.responsive .icon {
+    display: block;
+    position: absolute;
+    right: 0;
+    top: 0;
+  }
+  .topnav.responsive {
+    flex-direction: column;
+  }
+  .topnav.responsive .logo {
+    position: static;
+    transform: none;
+    margin: 0;
+    padding: 14px 0;
+  }
+  .topnav.responsive a {
+    display: block;
+    text-align: center;
+  }
+}
+
+#root {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.topnav button.icon {
+  background: none;
+  border: none;
+  color: var(--color-text-secondary);
+  font-size: 17px;
+  padding: 14px 16px;
+  cursor: pointer;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
