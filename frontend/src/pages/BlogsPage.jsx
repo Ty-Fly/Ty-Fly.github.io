@@ -17,6 +17,12 @@ export default function BlogsPage() {
   const [versie, setVersie] = useState(0);
 
   useEffect(() => {
+    if (!message) return;
+    const timer = setTimeout(() => setMessage(""), 4000);
+    return () => clearTimeout(timer);
+  }, [message]);
+
+  useEffect(() => {
     const c = new AbortController();
 
     async function load() {
