@@ -1,6 +1,15 @@
 # WPFW
 Webprogramming, Frameworks &amp; Usability
 
+Portfolio website van Cheryl van Gils, gebouwd als **React-SPA** (map `frontend`) die gekoppeld is aan een
+**ASP.NET Core-API** (map `WPFWBackend`) met **SQL Server** en **ASP.NET Core Identity**.
+
+| Onderdeel | Map | Starten | Adres |
+| --- | --- | --- | --- |
+| Database | – | SQL Server (Express) | `<JOUW-PC>\SQLEXPRESS` |
+| API | `WPFWBackend` | `dotnet run --launch-profile https` | `https://localhost:7118` (Swagger: `/swagger`) |
+| Frontend | `frontend` | `npm run dev` | `http://localhost:5173` |
+
 ## WPFWBackend 
 
 ### Technieken en keuzes
@@ -87,3 +96,58 @@ dotnet test
 - De testdatabase wordt bij elke testrun opnieuw aangemaakt. De gewone database `WPFW` wordt niet aangeraakt.
 - Elke test maakt zijn eigen gebruikers aan met een willekeurig wachtwoord. Er staan dus geen wachtwoorden in de tests.
 
+## Frontend (React)
+
+### Installeren en starten
+
+Vereist: **Node.js 22.12 of nieuwer** (controleer met `node --version` en `npm --version`).
+
+Eerste keer, in een **tweede terminal** (de API draait in de eerste):
+
+```bash
+cd frontend
+npm ci
+npm run dev
+```
+
+Open `http://localhost:5173`. Bij volgende keren is `npm run dev` genoeg.
+
+Draait de API op een andere poort? Kopieer `frontend/.env.example` naar `frontend/.env`, pas `VITE_API_TARGET`
+aan (zonder `/api`) en start Vite opnieuw. Zonder `.env` gebruikt Vite `https://localhost:7118`.
+
+### Testaccounts en rollen in de app
+
+| Rol | Hoe krijg je dit account? | Wat kan je in de app? |
+| --- | --- | --- |
+| Bezoeker | niet ingelogd | Projecten en blogposts bekijken (lijst en detail) |
+| Gast | registreren via **Registreren** in de app | Hetzelfde als een bezoeker; de app legt uit dat beheren niet mag |
+| Editor | seed-gebruiker uit user-secrets (zie [Editor en Admin](#editor-en-admin)) | Projecten en blogposts toevoegen, wijzigen en verwijderen |
+| Admin | seed-gebruiker uit user-secrets | Hetzelfde als Editor |
+
+Een Gast een andere rol geven kan alleen in de database (tabel `AspNetUserRoles`) of via een seed-gebruiker.
+Na een rolwijziging moet de gebruiker **opnieuw inloggen**, omdat de rollen bij het inloggen in de cookie worden gezet.
+
+## Uitvoer van build en tests
+
+### `npm run build` (in `frontend`)
+
+```text
+> frontend@0.0.0 build
+> vite build
+
+vite v8.4.1 building client environment for production...
+✓ 121 modules transformed.
+computing gzip size...
+dist/index.html                   0.59 kB │ gzip:  0.36 kB
+dist/assets/index-BzYdZ039.css    8.41 kB │ gzip:  2.06 kB
+dist/assets/index-BQ2ZAXtk.js   285.48 kB │ gzip: 88.52 kB
+
+✓ built in 505ms
+```
+
+### `dotnet test` (in de map met `WPFW.slnx`)
+
+```text
+Test summary: total: 18, failed: 0, succeeded: 18, skipped: 0, duration: 12,6s
+Build succeeded in 15,0s
+```
