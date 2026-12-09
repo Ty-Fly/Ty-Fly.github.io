@@ -22,7 +22,6 @@ builder.Services.AddAuthFeature();
 builder.Services.AddDbContext<WPFWDb>(
     options => options.UseSqlServer(connectionString));
 
-//Zet identity function op User (UserManager en SignInManager) en voeg IdentityRole voor rollen service
 builder.Services.AddIdentityApiEndpoints<User>(options =>
     {
         options.User.RequireUniqueEmail = true;   //geen dubbele e-mailadressen
@@ -30,15 +29,18 @@ builder.Services.AddIdentityApiEndpoints<User>(options =>
     .AddRoles<IdentityRole>()
     .AddEntityFrameworkStores<WPFWDb>();
 
+builder.Services.ConfigureApplicationCookie(options =>
+{
+    options.Cookie.HttpOnly = true;
+    options.Cookie.SameSite = SameSiteMode.Strict;
+});
 
-//Registreert de autorisatieservices en de policy
 builder.Services.AddAuthorizationBuilder()
     .AddPolicy(Policies.CanEditContent, policy =>
         policy.RequireRole(Roles.Editor, Roles.Admin));
 
 var app = builder.Build();
 
-// Alleen bij de tests: elke testrun begint met een schone testdatabase (WPFW_Tests)
 if (app.Environment.IsEnvironment("Testing"))
 {
     using var scope = app.Services.CreateScope();
@@ -47,10 +49,9 @@ if (app.Environment.IsEnvironment("Testing"))
     db.Database.Migrate();
 }
 
-//Voeg de rollen toe aan de database, en geef de services mee voor de scope
+
 await RoleSeeder.SeedRoleAsync(app.Services);
 
-// Alleen lokaal: Admin- en Editor-gebruiker uit user-secrets
 if (app.Environment.IsDevelopment())
 {
     await UserSeeder.SeedUsersAsync(app.Services, app.Configuration);
@@ -61,6 +62,32 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+
+var frontendOrigin = app.Configuration["FrontendOrigin"] ?? "http://localhost:5173";
+
+app.Use(async (context, next) =>
+{
+    var request = context.Request;
+    //Als het een van deze bewerk acties is
+    var isSchrijfactie = HttpMethods.IsPost(request.Method)
+        || HttpMethods.IsPut(request.Method)
+        || HttpMethods.IsDelete(request.Method);
+
+    if (isSchrijfactie && request.Headers.TryGetValue("Origin", out var origin))
+    {
+        // Pak origin request
+        var eigenOrigin = $"{request.Scheme}://{request.Host}";
+
+        if (origin.ToString() != frontendOrigin && origin.ToString() != eigenOrigin)
+        {   
+            context.Response.StatusCode = StatusCodes.Status403Forbidden;
+            return;
+        }
+    }
+
+    await next(context);
+});
 
 app.UseAuthentication();
 app.UseAuthorization();
