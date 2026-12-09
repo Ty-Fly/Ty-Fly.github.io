@@ -5,7 +5,7 @@ import { useAuth } from "../auth/AuthContext.jsx";
 import { getProjects, createProject, updateProject, deleteProject } from "../api/projects.js";
 
 export default function ProjectsPage() {
-  const { canEdit } = useAuth();
+  const { user, canEdit } = useAuth();
   const [projects, setProjects] = useState([]);
   const [status, setStatus] = useState("loading");
   const [error, setError] = useState("");
@@ -99,6 +99,12 @@ export default function ProjectsPage() {
           <button type="button" className="knop" onClick={() => openForm(null)} disabled={busy}>
             Nieuw project
           </button>
+        )}
+
+        {user && !canEdit && (
+          <p className="form-melding">
+            Je bent ingelogd als Gast: je kunt alleen de projecten bekijken.
+          </p>
         )}
 
         {message && <p role="status" className="form-melding form-melding--goed">{message}</p>}

@@ -4,7 +4,7 @@ import Header from "./components/Header.jsx";
 import AuthBar from "./components/AuthBar.jsx";
 import Footer from "./components/Footer.jsx";
 import HomePage from "./pages/HomePage.jsx";
-// import AboutPage from "./pages/AboutPage.jsx";
+import AboutPage from "./pages/AboutPage.jsx";
 import ProjectsPage from "./pages/ProjectsPage.jsx";
 import ProjectPage from "./pages/ProjectPage.jsx";
 import BlogsPage from "./pages/BlogsPage.jsx";
@@ -21,7 +21,7 @@ export default function App() {
       <main className="content">
         <Routes>
           <Route path="/" element={<HomePage />} />
-          {/* <Route path="/about" element={<AboutPage />} /> */}
+          <Route path="/about" element={<AboutPage />} />
           <Route path="/projects" element={<ProjectsPage />} />
           <Route path="/projects/:projectId" element={<ProjectPage />} />
           <Route path="/blogs" element={<BlogsPage />} />

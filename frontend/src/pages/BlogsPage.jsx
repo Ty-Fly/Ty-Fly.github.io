@@ -5,17 +5,16 @@ import { useAuth } from "../auth/AuthContext.jsx";
 import { getBlogs, createBlog, updateBlog, deleteBlog } from "../api/blogs.js";
 
 export default function BlogsPage() {
-  const { canEdit } = useAuth();
+  const { user, canEdit } = useAuth();
   const [blogs, setBlogs] = useState([]);
   const [status, setStatus] = useState("loading");
   const [error, setError] = useState("");
 
-  
-  const [editing, setEditing] = useState(undefined);  
+  const [editing, setEditing] = useState(undefined);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [actionError, setActionError] = useState("");
-  const [versie, setVersie] = useState(0);            
+  const [versie, setVersie] = useState(0);
 
   useEffect(() => {
     const c = new AbortController();
@@ -54,11 +53,13 @@ export default function BlogsPage() {
         await createBlog(blog);
       }
       setEditing(undefined);
-      setVersie(v => v + 1);
+      setVersie((v) => v + 1);
       setMessage(editing ? "Blogpost gewijzigd." : "Blogpost toegevoegd.");
     } catch (error) {
       const apiFouten = Object.values(error.errors ?? {}).flat();
-      setActionError(apiFouten.length > 0 ? apiFouten.join(" ") : error.message);
+      setActionError(
+        apiFouten.length > 0 ? apiFouten.join(" ") : error.message,
+      );
     } finally {
       setBusy(false);
     }
@@ -71,7 +72,7 @@ export default function BlogsPage() {
     setActionError("");
     try {
       await deleteBlog(blog.id);
-      setVersie(v => v + 1);
+      setVersie((v) => v + 1);
       setMessage(`Blogpost "${blog.titel}" verwijderd.`);
     } catch (error) {
       setActionError(error.message);
@@ -90,14 +91,31 @@ export default function BlogsPage() {
         </p>
 
         {canEdit && editing === undefined && (
-          <button type="button" className="knop" onClick={() => openForm(null)} disabled={busy}>
+          <button
+            type="button"
+            className="knop"
+            onClick={() => openForm(null)}
+            disabled={busy}
+          >
             Nieuwe blogpost
           </button>
         )}
 
-        {message && <p role="status" className="form-melding form-melding--goed">{message}</p>}
+        {user && !canEdit && (
+          <p className="form-melding">
+            Je bent ingelogd als Gast: je kunt alleen de blogs bekijken.
+          </p>
+        )}
+
+        {message && (
+          <p role="status" className="form-melding form-melding--goed">
+            {message}
+          </p>
+        )}
         {actionError && editing === undefined && (
-          <p role="alert" className="form-melding form-melding--fout">{actionError}</p>
+          <p role="alert" className="form-melding form-melding--fout">
+            {actionError}
+          </p>
         )}
 
         {status === "loading" && <p role="status">Blogposts laden…</p>}
@@ -120,18 +138,28 @@ export default function BlogsPage() {
 
       {status === "success" && (
         <section className="list-container" aria-label="Blogposts">
-          {blogs.map(blog => (
+          {blogs.map((blog) => (
             <div key={blog.id} className="card-wrapper">
               <BlogCard blog={blog} />
               {canEdit && (
                 <div className="card-acties">
-                  <button type="button" className="knop-secundair"
-                    onClick={() => openForm(blog)} disabled={busy}>
-                    Wijzigen<span className="visually-hidden"> {blog.titel}</span>
+                  <button
+                    type="button"
+                    className="knop-secundair"
+                    onClick={() => openForm(blog)}
+                    disabled={busy}
+                  >
+                    Wijzigen
+                    <span className="visually-hidden"> {blog.titel}</span>
                   </button>
-                  <button type="button" className="knop-gevaar"
-                    onClick={() => removeBlog(blog)} disabled={busy}>
-                    Verwijderen<span className="visually-hidden"> {blog.titel}</span>
+                  <button
+                    type="button"
+                    className="knop-gevaar"
+                    onClick={() => removeBlog(blog)}
+                    disabled={busy}
+                  >
+                    Verwijderen
+                    <span className="visually-hidden"> {blog.titel}</span>
                   </button>
                 </div>
               )}
