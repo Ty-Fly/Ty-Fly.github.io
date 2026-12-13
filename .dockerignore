@@ -11,3 +11,6 @@
 **/*.pfx
 **/TestResults
 out
+
+**/*.db
+**/*.db-*

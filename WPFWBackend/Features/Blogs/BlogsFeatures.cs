@@ -1,3 +1,4 @@
+using WPFWBackend.Features.Security;
 using WPFWBackend.Features.Auth;
 using WPFWBackend.Features.Blogs.CreateBlog;
 using WPFWBackend.Features.Blogs.DeleteBlog;
@@ -23,7 +24,8 @@ public static class BlogsFeatures
     {
         var group = app.MapGroup("/api/blogs")
             .WithTags("Blogs")
-            .DisableCookieRedirect();   
+            .DisableCookieRedirect()
+            .AddEndpointFilter<CsrfFilter>(); 
 
         group.MapGetBlogEndpoint();
         group.MapGetBlogsEndpoint();

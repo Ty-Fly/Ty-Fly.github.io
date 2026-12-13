@@ -1,3 +1,4 @@
+using WPFWBackend.Features.Security;
 using WPFWBackend.Features.Auth;
 using WPFWBackend.Features.Projects.CreateProject;
 using WPFWBackend.Features.Projects.DeleteProject;
@@ -23,7 +24,8 @@ public static class ProjectsFeatures
     {
         var group = app.MapGroup("/api/projects")
             .WithTags("Projects")
-            .DisableCookieRedirect();   
+            .DisableCookieRedirect()
+            .AddEndpointFilter<CsrfFilter>(); 
 
         // Iedereen mag lezen
         group.MapGetProjectEndpoint();
