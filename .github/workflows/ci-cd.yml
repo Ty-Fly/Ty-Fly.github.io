@@ -128,7 +128,13 @@ jobs:
             --self-contained --target-runtime linux-x64 --output out/efbundle
           cp "$(dirname "$API_PROJECT")/appsettings.json" out/appsettings.json
           cd out
-          ./efbundle --connection "$DB_CONNECTION"
+          # Serverless database kan slapen: maximaal 5 pogingen, daarna faalt de deploy.
+          for i in 1 2 3 4 5; do
+            ./efbundle --connection "$DB_CONNECTION" && break
+            if [ "$i" = 5 ]; then exit 1; fi
+            echo "Database wordt wakker (serverless), nieuwe poging over 30 s"
+            sleep 30
+          done
       - name: Tijdelijke toegang opruimen
         if: always()
         run: |
