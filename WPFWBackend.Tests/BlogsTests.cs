@@ -20,7 +20,7 @@ public class BlogsTests(TestFactory factory) : IClassFixture<TestFactory>
     private async Task<int> MaakBlogAsync()
     {
         var editor = await TestHelper.CreateClientAsync(factory, Roles.Editor);
-        var response = await editor.PostAsJsonAsync("/api/blogs", NieuweBlog());
+        var response = await TestHelper.WriteAsync(editor, HttpMethod.Post, "/api/blogs", NieuweBlog());
         var blog = await response.Content.ReadFromJsonAsync<CreateBlogResponse>();
         return blog!.Id;
     }
@@ -30,7 +30,7 @@ public class BlogsTests(TestFactory factory) : IClassFixture<TestFactory>
     {
         //Arrange
         var id = await MaakBlogAsync();
-        var client = factory.CreateClient();
+        var client = TestHelper.NewClient(factory);
 
         //Act
         var response = await client.GetAsync("/api/blogs");
@@ -46,7 +46,7 @@ public class BlogsTests(TestFactory factory) : IClassFixture<TestFactory>
     {
         //Arrange
         var id = await MaakBlogAsync();
-        var client = factory.CreateClient();
+        var client = TestHelper.NewClient(factory);
 
         //Act
         var response = await client.GetAsync($"/api/blogs/{id}");
@@ -61,7 +61,7 @@ public class BlogsTests(TestFactory factory) : IClassFixture<TestFactory>
     public async Task GetBlog_OnbekendId_Geeft404()
     {
         //Arrange
-        var client = factory.CreateClient();
+        var client = TestHelper.NewClient(factory);
 
         //Act
         var response = await client.GetAsync("/api/blogs/999999");
@@ -79,7 +79,7 @@ public class BlogsTests(TestFactory factory) : IClassFixture<TestFactory>
         var client = await TestHelper.CreateClientAsync(factory, role);
 
         //Act
-        var response = await client.PostAsJsonAsync("/api/blogs", NieuweBlog());
+        var response = await TestHelper.WriteAsync(client, HttpMethod.Post, "/api/blogs", NieuweBlog());
 
         //Assert: 201 + de blog is daarna op te vragen
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
@@ -96,7 +96,7 @@ public class BlogsTests(TestFactory factory) : IClassFixture<TestFactory>
         var request = NieuweBlog() with { Titel = "abc" };   // te kort (minimaal 5)
 
         //Act
-        var response = await client.PostAsJsonAsync("/api/blogs", request);
+        var response = await TestHelper.WriteAsync(client, HttpMethod.Post, "/api/blogs", request);
 
         //Assert
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
@@ -116,7 +116,7 @@ public class BlogsTests(TestFactory factory) : IClassFixture<TestFactory>
         };
 
         //Act
-        var response = await client.PutAsJsonAsync($"/api/blogs/{id}", request);
+        var response = await TestHelper.WriteAsync(client, HttpMethod.Put, $"/api/blogs/{id}", request);
 
         //Assert: 204 + de nieuwe titel is opgeslagen
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
@@ -132,7 +132,7 @@ public class BlogsTests(TestFactory factory) : IClassFixture<TestFactory>
         var client = await TestHelper.CreateClientAsync(factory, Roles.Admin);
 
         //Act
-        var response = await client.DeleteAsync($"/api/blogs/{id}");
+        var response = await TestHelper.WriteAsync(client, HttpMethod.Delete, $"/api/blogs/{id}");
 
         //Assert: 204 + de blog bestaat niet meer
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
@@ -145,10 +145,10 @@ public class BlogsTests(TestFactory factory) : IClassFixture<TestFactory>
     {
         //Arrange
         var id = await MaakBlogAsync();
-        var client = factory.CreateClient();   // niet ingelogd
+        var client = TestHelper.NewClient(factory);   // niet ingelogd
 
         //Act
-        var response = await client.DeleteAsync($"/api/blogs/{id}");
+        var response = await TestHelper.WriteAsync(client, HttpMethod.Delete, $"/api/blogs/{id}");
 
         //Assert: 401 + de blog bestaat nog
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);

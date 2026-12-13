@@ -14,11 +14,11 @@ public class AuthTests(TestFactory factory) : IClassFixture<TestFactory>
     public async Task Register_GeldigeInvoer_Geeft200EnRolGast()
     {
         //arrange
-        var client = factory.CreateClient();
+        var client = TestHelper.NewClient(factory);
         var request = new RegisterRequest { Email = "nieuw@test.local", Password = TestHelper.Password };
 
         //Act
-        var response = await client.PostAsJsonAsync("/api/auth/register", request);
+        var response = await TestHelper.WriteAsync(client, HttpMethod.Post, "/api/auth/register", request);
 
         //Assert: 200 + juiste e-mail in de response
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
@@ -36,12 +36,12 @@ public class AuthTests(TestFactory factory) : IClassFixture<TestFactory>
     public async Task Login_JuisteGegevens_Geeft200EnCookie()
     {
         //Arrange
-        var client = factory.CreateClient();
-        await client.PostAsJsonAsync("/api/auth/register",
+        var client = TestHelper.NewClient(factory);
+        await TestHelper.WriteAsync(client, HttpMethod.Post, "/api/auth/register",
             new RegisterRequest { Email = "login@test.local", Password = TestHelper.Password });
 
         //Act
-        var response = await client.PostAsJsonAsync("/api/auth/login",
+        var response = await TestHelper.WriteAsync(client, HttpMethod.Post, "/api/auth/login",
             new LoginRequest { Email = "login@test.local", Password = TestHelper.Password });
 
         //Assert: 200 + authenticatiecookie

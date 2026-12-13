@@ -21,7 +21,7 @@ public class ProjectsTests(TestFactory factory) : IClassFixture<TestFactory>
     private async Task<int> MaakProjectAsync()
     {
         var editor = await TestHelper.CreateClientAsync(factory, Roles.Editor);
-        var response = await editor.PostAsJsonAsync("/api/projects", NieuwProject());
+        var response = await TestHelper.WriteAsync(editor, HttpMethod.Post, "/api/projects", NieuwProject());
         var project = await response.Content.ReadFromJsonAsync<CreateProjectResponse>();
         return project!.Id;
     }
@@ -31,7 +31,7 @@ public class ProjectsTests(TestFactory factory) : IClassFixture<TestFactory>
     {
         //Arrange
         var id = await MaakProjectAsync();
-        var client = factory.CreateClient();
+        var client = TestHelper.NewClient(factory);
 
         //Act
         var response = await client.GetAsync("/api/projects");
@@ -47,7 +47,7 @@ public class ProjectsTests(TestFactory factory) : IClassFixture<TestFactory>
     {
         //Arrange
         var id = await MaakProjectAsync();
-        var client = factory.CreateClient();
+        var client = TestHelper.NewClient(factory);
 
         //Act
         var response = await client.GetAsync($"/api/projects/{id}");
@@ -67,7 +67,7 @@ public class ProjectsTests(TestFactory factory) : IClassFixture<TestFactory>
         var client = await TestHelper.CreateClientAsync(factory, role);
 
         //Act
-        var response = await client.PostAsJsonAsync("/api/projects", NieuwProject());
+        var response = await TestHelper.WriteAsync(client, HttpMethod.Post, "/api/projects", NieuwProject());
 
         //Assert: 201 + het project is daarna op te vragen
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
@@ -83,7 +83,7 @@ public class ProjectsTests(TestFactory factory) : IClassFixture<TestFactory>
         var client = await TestHelper.CreateClientAsync(factory, Roles.Gast);
 
         //Act
-        var response = await client.PostAsJsonAsync("/api/projects", NieuwProject());
+        var response = await TestHelper.WriteAsync(client, HttpMethod.Post, "/api/projects", NieuwProject());
 
         //Assert
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
@@ -104,7 +104,7 @@ public class ProjectsTests(TestFactory factory) : IClassFixture<TestFactory>
         };
 
         //Act
-        var response = await client.PutAsJsonAsync($"/api/projects/{id}", request);
+        var response = await TestHelper.WriteAsync(client, HttpMethod.Put, $"/api/projects/{id}", request);
 
         //Assert: 204 + de nieuwe titel is opgeslagen
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
@@ -120,7 +120,7 @@ public class ProjectsTests(TestFactory factory) : IClassFixture<TestFactory>
         var client = await TestHelper.CreateClientAsync(factory, Roles.Admin);
 
         //Act
-        var response = await client.DeleteAsync($"/api/projects/{id}");
+        var response = await TestHelper.WriteAsync(client, HttpMethod.Delete, $"/api/projects/{id}");
 
         //Assert: 204 + het project bestaat niet meer
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
