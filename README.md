@@ -92,8 +92,7 @@ dotnet test
 ```
 
 - De tests roepen de API aan via HTTP (`WebApplicationFactory`) met de echte Identity-configuratie.
-- Ze draaien in de omgeving `Testing` en gebruiken daardoor `appsettings.Testing.json`: een aparte database `WPFW_Tests`. Pas daarin, net als in stap 1, de servernaam aan.
-- De testdatabase wordt bij elke testrun opnieuw aangemaakt. De gewone database `WPFW` wordt niet aangeraakt.
+- Ze draaien in de omgeving `Testing` met een tijdelijke SQLite-database per `TestFactory` (geen SQL Server nodig, ook niet in GitHub Actions). De gewone database `WPFW` wordt niet aangeraakt.
 - Elke test maakt zijn eigen gebruikers aan met een willekeurig wachtwoord. Er staan dus geen wachtwoorden in de tests.
 
 ## Frontend (React)
@@ -151,3 +150,45 @@ dist/assets/index-BQ2ZAXtk.js   285.48 kB │ gzip: 88.52 kB
 Test summary: total: 18, failed: 0, succeeded: 18, skipped: 0, duration: 12,6s
 Build succeeded in 15,0s
 ```
+
+## Opdracht 6: containers en Azure
+
+### Lokaal starten met Docker Compose
+
+Vereist: Docker Desktop en de .NET 10 SDK.
+
+1. **Configuratie invullen:** vul eigen waarden in: `.env`, deze wordt niet gecommit.
+   - `MSSQL_SA_PASSWORD`: wachtwoord van de SQL Server-container (min. 8 tekens, met hoofdletter, kleine letter, cijfer en symbool; geen `;` of `"`).
+   - `SEED_ADMIN_EMAIL` en `SEED_ADMIN_PASSWORD`, `SEED_EDITOR_EMAIL` en `SEED_EDITOR_PASSWORD`: de lokale testrollen.
+2. **Database starten:** `docker compose up -d --wait db`
+3. **Migraties toepassen:**
+   ```powershell
+   $env:ConnectionStrings__SQL = "Server=127.0.0.1,1435;Database=WPFW;User Id=sa;Password=<wachtwoord>;TrustServerCertificate=True"
+   dotnet tool restore
+   dotnet ef database update --project WPFWBackend
+   ```
+4. **Alles starten:** `docker compose up -d --build` en open http://localhost:8080. De `UserSeeder` maakt de Admin en Editor uit `.env` aan.
+5. **Gegevensbehoud:** `docker compose up -d --force-recreate` vervangt de containers. Projecten en blogposts blijven bewaard in het volume `wpfw-data`. Gebruik geen `docker compose down -v`, want dat verwijdert het volume.
+
+### Azure
+
+- **Online:** `https://<wpfw-web-url>`
+- **Resources:** Azure Container Registry `wpfwCheryl`, Container Apps `wpfw-web` (extern) en `wpfw-api` (intern), en Azure SQL Database `WPFW`.
+- **Configuratie API:** secret `sql-connection`, `ConnectionStrings__SQL=secretref:sql-connection`, `ASPNETCORE_ENVIRONMENT=Production` en `ASPNETCORE_FORWARDEDHEADERS_ENABLED=true`.
+- **Database en migraties:** de Azure-database begint leeg. De workflow voert de EF Core-migraties uit met een migration bundle en het GitHub-secret `DB_CONNECTION`.
+- **Testrollen in Azure:** voeg tijdelijk je eigen IP toe aan de SQL-firewall. Start daarna eenmalig lokaal `dotnet run --project WPFWBackend --launch-profile https` met `$env:ConnectionStrings__SQL` ingesteld op de Azure-connectionstring. De seeder maakt dan met de user-secrets de Admin en Editor aan. Verwijder de firewallregel daarna weer.
+
+### Opnieuw publiceren
+
+De workflow `.github/workflows/ci-cd.yml` heeft drie jobs:
+- `verify`: tests en React-build;
+- `publish`: images naar ACR;
+- `deploy`: migraties en de Container Apps bijwerken.
+
+Publiceren gebeurt bij een push naar `main` of via **Actions → Run workflow**, maar alleen als `verify` slaagt en de repositoryvariabele `ENABLE_AZURE_DEPLOYMENT` op `true` staat.
+
+De Azure-instellingen staan in het GitHub-environment `azure`:
+- variables: `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`, `RESOURCE_GROUP`, `ACR_NAME`, `ACR_LOGIN_SERVER`, `API_APP`, `WEB_APP`, `SQL_SERVER`;
+- secret: `DB_CONNECTION`.
+
+Inloggen bij Azure gaat via OIDC, zonder wachtwoord.
