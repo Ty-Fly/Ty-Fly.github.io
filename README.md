@@ -172,7 +172,7 @@ Vereist: Docker Desktop en de .NET 10 SDK.
 
 ### Azure
 
-- **Online:** `https://<wpfw-web-url>`
+- **Online:** https://https://wpfw-web.wonderfulbush-c63842d1.francecentral.azurecontainerapps.io/
 - **Resources:** Azure Container Registry `wpfwCheryl`, Container Apps `wpfw-web` (extern) en `wpfw-api` (intern), en Azure SQL Database `WPFW`.
 - **Configuratie API:** secret `sql-connection`, `ConnectionStrings__SQL=secretref:sql-connection`, `ASPNETCORE_ENVIRONMENT=Production` en `ASPNETCORE_FORWARDEDHEADERS_ENABLED=true`.
 - **Database en migraties:** de Azure-database begint leeg. De workflow voert de EF Core-migraties uit met een migration bundle en het GitHub-secret `DB_CONNECTION`.
